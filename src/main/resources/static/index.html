@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nail's Booking</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        .navbar-brand {
+            font-weight: bold;
+        }
+        .card {
+            margin-bottom: 20px;
+        }
+        .nav-link.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">Nail's Booking</a>
+        <div class="navbar-nav" id="navLinks">
+            <a class="nav-link" href="#" onclick="showSection('login')">Войти</a>
+            <a class="nav-link hidden" href="#" onclick="showSection('flights')" id="flightsLink">Рейсы</a>
+            <a class="nav-link hidden" href="#" onclick="showSection('hotels')" id="hotelsLink">Отели</a>
+            <a class="nav-link hidden" href="#" onclick="showSection('reviews')" id="reviewsLink">Отзывы</a>
+            <a class="nav-link hidden" href="#" onclick="showSection('profile')" id="profileLink">Профиль</a>
+            <a class="nav-link hidden" href="#" onclick="showSection('admin')" id="adminLink">Админ</a>
+            <a class="nav-link hidden" href="#" onclick="logout()" id="logoutLink">Выйти</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <!-- Login Section -->
+    <div id="login" class="section active">
+        <h2>Вход</h2>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="mb-3">
+                <label for="username" class="form-label">Логин</label>
+                <input type="text" class="form-control" id="username" required>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Пароль</label>
+                <input type="password" class="form-control" id="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Войти</button>
+            <button type="button" class="btn btn-secondary ms-2" onclick="showSection('register')">Регистрация</button>
+            <p id="loginError" class="error mt-2"></p>
+        </form>
+    </div>
+
+    <!-- Register Section -->
+    <div id="register" class="section">
+        <h2>Регистрация</h2>
+        <form id="registerForm" onsubmit="registerUser(event)">
+            <div class="mb-3">
+                <label for="registerLogin" class="form-label">Логин</label>
+                <input type="text" class="form-control" id="registerLogin" required>
+            </div>
+            <div class="mb-3">
+                <label for="registerName" class="form-label">Имя</label>
+                <input type="text" class="form-control" id="registerName" required>
+            </div>
+            <div class="mb-3">
+                <label for="registerPassword" class="form-label">Пароль</label>
+                <input type="password" class="form-control" id="registerPassword" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+            <button type="button" class="btn btn-secondary ms-2" onclick="showSection('login')">Назад</button>
+            <p id="registerError" class="error mt-2"></p>
+        </form>
+    </div>
+
+    <!-- Flights Section -->
+    <div id="flights" class="section">
+        <h2>Поиск рейсов</h2>
+        <form id="flightsForm" onsubmit="searchFlights(event)">
+            <div class="mb-3">
+                <label for="destinationFrom" class="form-label">Откуда</label>
+                <input type="text" class="form-control" id="destinationFrom" list="destinationsList" required>
+            </div>
+            <div class="mb-3">
+                <label for="destinationTo" class="form-label">Куда</label>
+                <input type="text" class="form-control" id="destinationTo" list="destinationsList" required>
+            </div>
+            <div class="mb-3">
+                <label for="dateDeparture" class="form-label">Дата вылета (необязательно)</label>
+                <input type="date" class="form-control" id="dateDeparture">
+            </div>
+            <div class="mb-3">
+                <label for="numberOfPeople" class="form-label">Количество человек</label>
+                <input type="number" class="form-control" id="numberOfPeople" min="1" required>
+            </div>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="withTransfers">
+                <label class="form-check-label" for="withTransfers">Показывать рейсы с пересадками</label>
+            </div>
+            <button type="submit" class="btn btn-primary">Поиск</button>
+        </form>
+        <p id="flightsError" class="error mt-2"></p>
+        <div id="flightsResults" class="mt-4"></div>
+    </div>
+
+    <!-- Hotels Section -->
+    <div id="hotels" class="section">
+        <h2>Поиск отелей</h2>
+        <form id="hotelsForm" onsubmit="searchHotels(event)">
+            <div class="mb-3">
+                <label for="cityTo" class="form-label">Город</label>
+                <input type="text" class="form-control" id="cityTo" list="destinationsList" required>
+            </div>
+            <div class="mb-3">
+                <label for="dayIn" class="form-label">Дата заезда</label>
+                <input type="date" class="form-control" id="dayIn" required>
+            </div>
+            <div class="mb-3">
+                <label for="dayOut" class="form-label">Дата выезда</label>
+                <input type="date" class="form-control" id="dayOut" required>
+            </div>
+            <div class="mb-3">
+                <label for="hotelNumberOfPeople" class="form-label">Количество человек</label>
+                <input type="number" class="form-control" id="hotelNumberOfPeople" min="1" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Поиск</button>
+        </form>
+        <p id="hotelsError" class="error mt-2"></p>
+        <div id="hotelsResults" class="mt-4"></div>
+        <div id="cheapestHotel" class="mt-4"></div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div id="reviews" class="section">
+        <h2>Отзывы</h2>
+        <form id="reviewForm" onsubmit="createReview(event)">
+            <div class="mb-3">
+                <label for="hotelTitle" class="form-label">ID отеля</label>
+                <textarea class="form-control" id="hotelTitle" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="reviewText" class="form-label">Отзыв</label>
+                <textarea class="form-control" id="reviewText" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="score" class="form-label">Оценка (0-5)</label>
+                <input type="number" step="0.1" min="0" max="5" class="form-control" id="score" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Добавить отзыв</button>
+        </form>
+        <p id="reviewError" class="error mt-2"></p>
+        <div id="reviewsResults" class="mt-4"></div>
+    </div>
+
+    <!-- Profile Section -->
+    <div id="profile" class="section">
+        <h2>Профиль</h2>
+        <div id="profileInfo" class="mb-4"></div>
+        <h3>Забронированные рейсы</h3>
+        <div id="bookedFlights" class="mb-4"></div>
+        <h3>Забронированные отели</h3>
+        <div id="bookedHotels" class="mb-4"></div>
+        <h3>Ваши отзывы</h3>
+        <div id="userReviews"></div>
+    </div>
+
+    <!-- Общий список городов для автодополнения -->
+    <datalist id="destinationsList"></datalist>
+
+    <!-- Admin Section -->
+    <div id="admin" class="section">
+        <h2>Панель администратора</h2>
+        <form id="createUserForm" onsubmit="createUser(event)">
+            <div class="mb-3">
+                <label for="newUserLogin" class="form-label">Имя пользователя</label>
+                <input type="text" class="form-control" id="newUserLogin" required>
+            </div>
+            <div class="mb-3">
+                <label for="newUserName" class="form-label">Имя</label>
+                <input type="text" class="form-control" id="newUserName" required>
+            </div>
+            <div class="mb-3">
+                <label for="newUserPassword" class="form-label">Пароль</label>
+                <input type="password" class="form-control" id="newUserPassword" required>
+            </div>
+            <div class="mb-3">
+                <label for="newUserRole" class="form-label">Роль</label>
+                <select class="form-control" id="newUserRole" required>
+                    <option value="USER">Пользователь</option>
+                    <option value="ADMIN">Администратор</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Создать пользователя</button>
+        </form>
+        <p id="adminError" class="error mt-2"></p>
+        <div id="usersList" class="mt-4"></div>
+        <hr>
+        <h3 class="mt-4">Управление рейсами</h3>
+        <form id="createFlightForm" class="row g-3" onsubmit="createFlight(event)">
+            <div class="col-md-3">
+                <label for="aircompanyId" class="form-label">ID авиакомпании</label>
+                <input type="number" class="form-control" id="aircompanyId" required>
+            </div>
+            <div class="col-md-3">
+                <label for="destinationFromId" class="form-label">ID города вылета</label>
+                <input type="number" class="form-control" id="destinationFromId" required>
+            </div>
+            <div class="col-md-3">
+                <label for="destinationToId" class="form-label">ID города прилёта</label>
+                <input type="number" class="form-control" id="destinationToId" required>
+            </div>
+            <div class="col-md-3">
+                <label for="costPerPerson" class="form-label">Цена за человека</label>
+                <input type="number" step="0.01" class="form-control" id="costPerPerson" required>
+            </div>
+            <div class="col-md-4">
+                <label for="dateDepartureAdmin" class="form-label">Вылет</label>
+                <input type="date" class="form-control" id="dateDepartureAdmin" required>
+            </div>
+            <div class="col-md-4">
+                <label for="dateArriveAdmin" class="form-label">Прибытие</label>
+                <input type="date" class="form-control" id="dateArriveAdmin" required>
+            </div>
+            <div class="col-md-4">
+                <label for="freeSeats" class="form-label">Свободные места</label>
+                <input type="number" class="form-control" id="freeSeats" required>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Создать рейс</button>
+            </div>
+        </form>
+        <form id="deleteFlightForm" class="row g-3 mt-3" onsubmit="deleteFlightById(event)">
+            <div class="col-md-6">
+                <label for="flightIdToDelete" class="form-label">ID рейса для удаления</label>
+                <input type="number" class="form-control" id="flightIdToDelete" required>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-danger">Удалить рейс</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bootstrap JS and Axios -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+    const API_URL = 'http://localhost:8081/api';
+    let currentUser = null;
+
+    // Показать/скрыть секции
+    function showSection(sectionId) {
+        document.querySelectorAll('.section').forEach(section => {
+            section.classList.remove('active');
+        });
+        document.getElementById(sectionId).classList.add('active');
+        if (sectionId === 'profile' && currentUser) {
+            loadProfile();
+        } else if (sectionId === 'reviews' && currentUser) {
+            loadReviews();
+        } else if (sectionId === 'admin' && currentUser) {
+            loadUsers();
+        }
+    }
+
+    // Показать/скрыть навигационные ссылки
+    function toggleNavLinks(show) {
+        const links = ['flightsLink', 'hotelsLink', 'reviewsLink', 'profileLink', 'logoutLink'];
+        links.forEach(linkId => {
+            document.getElementById(linkId).classList[show ? 'remove' : 'add']('hidden');
+        });
+        if (currentUser && currentUser.role === 'ADMIN') {
+            document.getElementById('adminLink').classList[show ? 'remove' : 'add']('hidden');
+        }
+    }
+
+    // Аутентификация
+    async function handleLogin(event) {
+        event.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const token = btoa(`${username}:${password}`);
+        localStorage.setItem('authToken', token);
+        try {
+            const response = await axios.get(`${API_URL}/users/current`, {
+                headers: { Authorization: `Basic ${token}` }
+            });
+            currentUser = response.data;
+            document.getElementById('loginError').textContent = '';
+            document.getElementById('loginForm').reset();
+            toggleNavLinks(true);
+            document.getElementById('adminLink').classList[currentUser.role === 'ADMIN' ? 'remove' : 'add']('hidden');
+            showSection('profile');
+        } catch (error) {
+            localStorage.removeItem('authToken');
+            document.getElementById('loginError').textContent = 'Неверные учетные данные';
+        }
+    }
+
+    // Регистрация
+    async function registerUser(event) {
+        event.preventDefault();
+        const login = document.getElementById('registerLogin').value;
+        const name = document.getElementById('registerName').value;
+        const password = document.getElementById('registerPassword').value;
+        try {
+            await axios.post(`${API_URL}/users/register`, {
+                id: null,
+                login: login,
+                name: name,
+                password: password,
+                role: 'USER'
+            });
+            document.getElementById('registerError').textContent = '';
+            document.getElementById('registerForm').reset();
+            // Автоматический вход после регистрации
+            const token = btoa(`${login}:${password}`);
+            localStorage.setItem('authToken', token);
+            const response = await axios.get(`${API_URL}/users/current`, {
+                headers: { Authorization: `Basic ${token}` }
+            });
+            currentUser = response.data;
+            toggleNavLinks(true);
+            document.getElementById('adminLink').classList[currentUser.role === 'ADMIN' ? 'remove' : 'add']('hidden');
+            showSection('profile');
+        } catch (error) {
+            console.error('Ошибка регистрации:', error.response || error);
+            document.getElementById('registerError').textContent = 'Не удалось зарегистрировать пользователя: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('authToken');
+        currentUser = null;
+        toggleNavLinks(false);
+        showSection('login');
+    }
+
+    // Поиск рейсов
+    async function searchFlights(event) {
+        event.preventDefault();
+        const destinationFrom = document.getElementById('destinationFrom').value;
+        const destinationTo = document.getElementById('destinationTo').value;
+        const dateDeparture = document.getElementById('dateDeparture').value;
+        const numberOfPeople = document.getElementById('numberOfPeople').value;
+        const withTransfers = document.getElementById('withTransfers').checked;
+        try {
+            const response = await axios.get(`${API_URL}/booking-flights/available`, {
+                params: { destinationFrom, destinationTo, dateDeparture, numberOfPeople, withTransfers },
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            const flights = response.data;
+            document.getElementById('flightsError').textContent = '';
+            document.getElementById('flightsResults').innerHTML = renderFlightsOrItineraries(flights, withTransfers);
+        } catch (error) {
+            console.error('Ошибка поиска рейсов:', error.response || error);
+            document.getElementById('flightsError').textContent = 'Не удалось загрузить рейсы: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    function renderFlightsOrItineraries(data, withTransfers) {
+        if (!Array.isArray(data)) return '';
+        const cards = data.map(item => {
+            const isItineraryArray = Array.isArray(item);
+            const isItineraryObj = !isItineraryArray && item && Array.isArray(item.segments);
+            if (withTransfers && (isItineraryArray || isItineraryObj)) {
+                const segments = isItineraryArray ? item : item.segments;
+                const totalCost = segments.reduce((sum, s) => sum + (Number(s.costPerPerson) || 0), 0);
+                return `
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Маршрут с пересадками</h5>
+                            ${segments.map((s, idx) => `
+                                <div class="border rounded p-2 mb-2">
+                                    <p class="mb-1"><strong>Сегмент ${idx + 1}</strong></p>
+                                    <p class="mb-1">Авиакомпания: ${s.aircompanyName || ''}</p>
+                                    <p class="mb-1">${s.destinationFrom} → ${s.destinationTo}</p>
+                                    <p class="mb-1">Вылет: ${s.dateDeparture}</p>
+                                    <p class="mb-1">Прибытие: ${s.dateArrive}</p>
+                                    ${s.costPerPerson != null ? `<p class=\"mb-0\">Стоимость сегмента: $${s.costPerPerson}</p>` : ''}
+                                </div>
+                            `).join('')}
+                            ${Number.isFinite(totalCost) && totalCost > 0 ? `<p class=\"mt-2\"><strong>Итого стоимость: $${totalCost.toFixed(2)}</strong></p>` : ''}
+                            <p class="text-muted">Для маршрутов с пересадками бронирование выполняйте по сегментам.</p>
+                        </div>
+                    </div>
+                `;
+            }
+            // Fallback: treat as прямой рейс (FlightDTO)
+            const f = item;
+            return `
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">${f.aircompanyName || ''}</h5>
+                        <p>Откуда: ${f.destinationTo}</p>
+                        <p>Куда: ${f.destinationFrom}</p>
+                        <p>Вылет: ${f.dateDeparture}</p>
+                        <p>Прибытие: ${f.dateArrive}</p>
+                        ${f.costPerPerson != null ? `<p>Стоимость: $${f.costPerPerson}</p>` : ''}
+                        ${f.freeSeats != null ? `<p>Свободные места: ${f.freeSeats}</p>` : ''}
+                        ${f.id != null ? `<button class=\"btn btn-success\" onclick=\"bookFlight(${f.id})\">Забронировать</button>
+                        <button class=\"btn btn-danger ms-2\" onclick=\"cancelFlight(${f.id})\">Отменить</button>` : ''}
+                    </div>
+                </div>
+            `;
+        });
+        return cards.join('');
+    }
+
+    async function bookFlight(flightId) {
+        try {
+            await axios.post(`${API_URL}/booking-flights`, { userId: currentUser.id, flightId }, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            alert('Рейс успешно забронирован!');
+        } catch (error) {
+            console.error('Ошибка бронирования рейса:', error.response || error);
+            document.getElementById('flightsError').textContent = 'Не удалось забронировать рейс: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    async function cancelFlight(flightId) {
+        try {
+            await axios.delete(`${API_URL}/booking-flights`, {
+                data: { userId: currentUser.id, flightId },
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            alert('Рейс успешно отменен!');
+        } catch (error) {
+            console.error('Ошибка отмены рейса:', error.response || error);
+            document.getElementById('flightsError').textContent = 'Не удалось отменить рейс: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    // Поиск отелей
+    async function searchHotels(event) {
+        event.preventDefault();
+        const cityTo = document.getElementById('cityTo').value;
+        const dayIn = document.getElementById('dayIn').value;
+        const dayOut = document.getElementById('dayOut').value;
+        const numberOfPeople = document.getElementById('hotelNumberOfPeople').value;
+        try {
+            const response = await axios.get(`${API_URL}/booking-hotels/available`, {
+                params: { cityTo, dayIn, dayOut, numberOfPeople },
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            const hotels = response.data;
+            console.log('Hotels response:', hotels);
+            document.getElementById('hotelsError').textContent = '';
+            document.getElementById('hotelsResults').innerHTML = hotels.map(hotel => {
+                if (!hotel.id) {
+                    console.error('Hotel ID is undefined:', hotel);
+                    return '';
+                }
+                return `
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">${hotel.title}</h5>
+                            <p><strong>Город:</strong> ${hotel.cityName}</p>
+                            <p><strong>Оценка отеля:</strong> ${hotel.hotelScore || 'Не оценен'}</p>
+                            <p><strong>Вместимость номера:</strong> ${hotel.numberOfPeople} чел.</p>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Удобства:</strong></p>
+                                    <ul class="list-unstyled">
+                                        <li>📺 Телевизор: ${hotel.tvPresence ? 'Да' : 'Нет'}</li>
+                                        <li>📶 WiFi: ${hotel.wifiPresence ? 'Да' : 'Нет'}</li>
+                                        <li>🍳 Завтрак: ${hotel.breakfastIncluded ? 'Включен' : 'Не включен'}</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Стоимость:</strong></p>
+                                    <p class="h5 text-success">$${hotel.totalCost}</p>
+                                    <small class="text-muted">за весь период проживания</small>
+                                </div>
+                            </div>
+                            <button class="btn btn-success" onclick="bookHotel(${hotel.id}, ${hotel.roomTypeId || hotel.id})">Забронировать</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } catch (error) {
+            console.error('Ошибка поиска отелей:', error.response || error);
+            document.getElementById('hotelsError').textContent = 'Не удалось загрузить отели: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    async function bookHotel(hotelId, roomTypeId) {
+        if (!hotelId || !roomTypeId) {
+            console.error('hotelId or roomTypeId is undefined or null');
+            document.getElementById('hotelsError').textContent = 'Ошибка: ID отеля или типа номера не указан';
+            return;
+        }
+        const dayIn = document.getElementById('dayIn').value;
+        const dayOut = document.getElementById('dayOut').value;
+        try {
+            console.log('Booking hotel with ID:', hotelId, 'and room type ID:', roomTypeId);
+            await axios.post(`${API_URL}/booking-hotels`, {
+                userId: currentUser.id,
+                hotelId: hotelId,
+                roomTypeId: roomTypeId,
+                dateIn: dayIn,
+                dateOut: dayOut
+            }, {
+                headers: {
+                    Authorization: `Basic ${localStorage.getItem('authToken')}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            alert('Отель успешно забронирован!');
+        } catch (error) {
+            console.error('Ошибка бронирования:', error.response || error);
+            document.getElementById('hotelsError').textContent = 'Не удалось забронировать отель: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    async function findCheapestHotel() {
+        const cityTo = document.getElementById('cityTo').value;
+        const dayIn = document.getElementById('dayIn').value;
+        const dayOut = document.getElementById('dayOut').value;
+        const numberOfPeople = document.getElementById('hotelNumberOfPeople').value;
+        try {
+            const response = await axios.get(`${API_URL}/booking-hotels/cheapest`, {
+                params: { cityTo, dayIn, dayOut, numberOfPeople },
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            const hotel = response.data;
+            document.getElementById('hotelsError').textContent = '';
+            document.getElementById('cheapestHotel').innerHTML = `
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h5 class="card-title">Самый дешевый отель: ${hotel.title}</h5>
+                        <p>Город: ${hotel.cityName}</p>
+                        <p>Оценка: ${hotel.hotelScore}</p>
+                        <p>Общая стоимость: $${hotel.totalCost}</p>
+                    </div>
+                </div>
+            `;
+        } catch (error) {
+            console.error('Ошибка поиска самого дешевого отеля:', error.response || error);
+            document.getElementById('hotelsError').textContent = 'Не удалось найти самый дешевый отель: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    // Управление отзывами
+    async function createReview(event) {
+        event.preventDefault();
+        const hotelTitle = document.getElementById('hotelTitle').value;
+        const reviewText = document.getElementById('reviewText').value;
+        const score = document.getElementById('score').value;
+        try {
+            const params = new URLSearchParams({ hotelTitle, review: reviewText, score, userId: currentUser.id });
+            await axios.post(`${API_URL}/reviews`, params, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            document.getElementById('reviewError').textContent = '';
+            document.getElementById('reviewForm').reset();
+            loadReviews();
+        } catch (error) {
+            console.error('Ошибка создания отзыва:', error.response || error);
+            document.getElementById('reviewError').textContent = 'Не удалось создать отзыв: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+
+    async function loadReviews() {
+        try {
+            const response = await axios.get(`${API_URL}/reviews/user/${currentUser.id}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            const reviews = response.data;
+            document.getElementById('reviewError').textContent = '';
+            document.getElementById('reviewsResults').innerHTML = reviews.map(review => `
+                <div class="card">
+                    <div class="card-body">
+                        <p><strong>Название отеля:</strong> ${review.hotelId}</p>
+                        <p><strong>Отзыв:</strong> ${review.review}</p>
+                        <p><strong>Оценка:</strong> ${review.score}</p>
+
+                    </div>
+                </div>
+            `).join('');
+        } catch (error) {
+            console.error('Ошибка загрузки отзывов:', error.response || error);
+            document.getElementById('reviewError').textContent = 'Не удалось загрузить отзывы: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    async function updateReview(id) {
+        const hotelTitle = document.getElementById('hotelTitle').value;
+        const reviewText = document.getElementById('reviewText').value;
+        const score = document.getElementById('score').value;
+        try {
+            const params = new URLSearchParams({ hotelTitle, review: reviewText, score, userId: currentUser.id });
+            await axios.put(`${API_URL}/reviews/${id}`, params, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            document.getElementById('reviewError').textContent = '';
+            loadReviews();
+        } catch (error) {
+            console.error('Ошибка обновления отзыва:', error.response || error);
+            document.getElementById('reviewError').textContent = 'Не удалось обновить отзыв: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    async function deleteReview(id) {
+        try {
+            await axios.delete(`${API_URL}/reviews/delete/${id}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            document.getElementById('reviewError').textContent = '';
+            loadReviews();
+        } catch (error) {
+            console.error('Ошибка удаления отзыва:', error.response || error);
+            document.getElementById('reviewError').textContent = 'Не удалось удалить отзыв: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    async function fetchReviews() {
+            try {
+                const response = await axios.get(`${API_URL}/users/${currentUser.id}/reviews`, {
+                    headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+                });
+                const reviews = response.data;
+                const reviewsList = document.getElementById('reviewsList');
+                reviewsList.innerHTML = '';
+                if (reviews.length === 0) {
+                    reviewsList.innerHTML = '<li>No reviews found.</li>';
+                    return;
+                }
+                reviews.forEach(review => {
+                    const li = document.createElement('li');
+                    li.className = 'review-item';
+                    li.innerHTML = `
+                        <h3>${review.hotelTitle}</h3>
+                        <p><strong>Comment:</strong> ${review.comment}</p>
+                        <p><strong>Rating:</strong> <span class="rating">${review.rating}/5</span></p>
+                        <p><strong>Posted by:</strong> ${review.userName}</p>
+                    `;
+                    reviewsList.appendChild(li);
+                });
+            } catch (error) {
+                console.error('Error fetching reviews:', error.response || error);
+                document.getElementById('reviewsError').textContent = 'Failed to load reviews: ' + (error.response?.data?.message || error.message);
+            }
+        }
+
+    // Профиль пользователя
+    async function loadProfile() {
+        try {
+            document.getElementById('profileInfo').innerHTML = `
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Профиль пользователя</h5>
+                        <p><strong>Имя пользователя:</strong> ${currentUser.login}</p>
+                        <p><strong>Имя:</strong> ${currentUser.name || 'Не указано'}</p>
+                        <p><strong>Роль:</strong> ${currentUser.role}</p>
+                    </div>
+                </div>
+            `;
+
+            const flightsResponse = await axios.get(`${API_URL}/booking-flights/user/${currentUser.id}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            document.getElementById('bookedFlights').innerHTML = flightsResponse.data.map(flight => `
+                <div class="card">
+                    <div class="card-body">
+                        <p><strong>Авиакомпания:</strong> ${flight.aircompanyName}</p>
+                        <p><strong>Откуда:</strong> ${flight.destinationFrom}</p>
+                        <p><strong>Куда:</strong> ${flight.destinationTo}</p>
+                        <p><strong>Вылет:</strong> ${flight.dateDeparture}</p>
+                        <p><strong>Прибытие:</strong> ${flight.dateArrive}</p>
+                        <button class="btn btn-outline-danger btn-sm" onclick="cancelUserFlight(${flight.id})">Отменить рейс</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const hotelsResponse = await axios.get(`${API_URL}/booking-hotels/user/${currentUser.id}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            document.getElementById('bookedHotels').innerHTML = hotelsResponse.data.map(hotel => `
+                <div class="card">
+                    <div class="card-body">
+                        <p><strong>ID отеля:</strong> ${hotel.hotelId}</p>
+                        <p><strong>Заезд:</strong> ${hotel.dateIn}</p>
+                        <p><strong>Выезд:</strong> ${hotel.dateOut}</p>
+                        <button class="btn btn-outline-danger btn-sm" onclick="cancelUserHotel(${hotel.id})">Отменить бронь</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const reviewsResponse = await axios.get(`${API_URL}/reviews/user/${currentUser.id}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            document.getElementById('userReviews').innerHTML = reviewsResponse.data.map(review => `
+                <div class="card">
+                    <div class="card-body">
+                        <p><strong>Название отеля:</strong> ${review.hotelTitle || review.hotelId}</p>
+                        <p><strong>Отзыв:</strong> ${review.review}</p>
+                        <p><strong>Оценка:</strong> ${review.score}</p>
+                        <button class="btn btn-outline-danger btn-sm" onclick="deleteUserReview(${review.id})">Удалить отзыв</button>
+                    </div>
+                </div>
+            `).join('');
+        } catch (error) {
+            console.error('Ошибка загрузки профиля:', error.response || error);
+            document.getElementById('profileInfo').innerHTML = `<p class="error">Не удалось загрузить профиль: ${error.response?.data?.message || error.message}</p>`;
+        }
+    }
+
+    // Админ-панель
+    async function createUser(event) {
+        event.preventDefault();
+        const login = document.getElementById('newUserLogin').value;
+        const name = document.getElementById('newUserName').value;
+        const password = document.getElementById('newUserPassword').value;
+        const role = document.getElementById('newUserRole').value;
+        try {
+            await axios.post(`${API_URL}/users/admin/register`, { login, name, password, role }, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            document.getElementById('adminError').textContent = '';
+            document.getElementById('createUserForm').reset();
+            loadUsers();
+        } catch (error) {
+            console.error('Ошибка создания пользователя:', error.response || error);
+            document.getElementById('adminError').textContent = 'Не удалось создать пользователя: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    async function loadUsers() {
+        try {
+            const response = await axios.get(`${API_URL}/users`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            const users = response.data;
+            document.getElementById('adminError').textContent = '';
+            document.getElementById('usersList').innerHTML = users.map(user => `
+                <div class="card">
+                    <div class="card-body">
+                        <p><strong>ID:</strong> ${user.id}</p>
+                        <p><strong>Имя пользователя:</strong> ${user.login}</p>
+                        <p><strong>Имя:</strong> ${user.name || 'Не указано'}</p>
+                        <p><strong>Роль:</strong> ${user.role}</p>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-secondary" onclick="viewUserBookings(${user.id})">Просмотреть брони</button>
+                            <button class="btn btn-outline-danger" onclick="cancelAllUserFlightBookings(${user.id})">Удалить брони рейсов</button>
+                            <button class="btn btn-outline-danger" onclick="cancelAllUserHotelBookings(${user.id})">Удалить брони отелей</button>
+                            <button class="btn btn-warning" onclick="updateUser(${user.id})">Обновить</button>
+                        </div>
+                        <div id="user-bookings-${user.id}" class="mt-3" style="display:none;"></div>
+                    </div>
+                </div>
+            `).join('');
+        } catch (error) {
+            console.error('Ошибка загрузки пользователей:', error.response || error);
+            document.getElementById('adminError').textContent = 'Не удалось загрузить пользователей: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    async function viewUserBookings(userId) {
+        try {
+            const [flightsResp, hotelsResp] = await Promise.all([
+                axios.get(`${API_URL}/booking-flights/user/${userId}`, { headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` } }),
+                axios.get(`${API_URL}/booking-hotels/user/${userId}`, { headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` } })
+            ]);
+            const container = document.getElementById(`user-bookings-${userId}`);
+            const flightsHtml = flightsResp.data.map(f => `
+                <li>Рейс ${f.id}: ${f.destinationFrom} → ${f.destinationTo} (${f.dateDeparture})</li>
+            `).join('') || '<li>Нет забронированных рейсов</li>';
+            const hotelsHtml = hotelsResp.data.map(h => `
+                <li>Отель ${h.hotelId}: c ${h.dateIn} по ${h.dateOut}</li>
+            `).join('') || '<li>Нет забронированных отелей</li>';
+            container.innerHTML = `
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h6 class="mb-2">Рейсы</h6>
+                        <ul class="mb-3">${flightsHtml}</ul>
+                        <h6 class="mb-2">Отели</h6>
+                        <ul class="mb-0">${hotelsHtml}</ul>
+                    </div>
+                </div>
+            `;
+            container.style.display = 'block';
+        } catch (error) {
+            console.error('Ошибка загрузки броней пользователя:', error.response || error);
+            alert('Не удалось загрузить брони пользователя');
+        }
+    }
+
+    async function cancelAllUserFlightBookings(userId) {
+        if (!confirm('Удалить все брони рейсов пользователя?')) return;
+        try {
+            await axios.delete(`${API_URL}/booking-flights/user/${userId}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            alert('Брони рейсов удалены');
+            viewUserBookings(userId);
+        } catch (error) {
+            console.error('Ошибка удаления броней рейсов:', error.response || error);
+            alert('Не удалось удалить брони рейсов');
+        }
+    }
+
+    async function cancelAllUserHotelBookings(userId) {
+        if (!confirm('Удалить все брони отелей пользователя?')) return;
+        try {
+            await axios.delete(`${API_URL}/booking-hotels/user/${userId}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            alert('Брони отелей удалены');
+            viewUserBookings(userId);
+        } catch (error) {
+            console.error('Ошибка удаления броней отелей:', error.response || error);
+            alert('Не удалось удалить брони отелей');
+        }
+    }
+
+    async function createFlight(event) {
+        event.preventDefault();
+        const aircompanyId = Number(document.getElementById('aircompanyId').value);
+        const destinationFrom = Number(document.getElementById('destinationFromId').value);
+        const destinationTo = Number(document.getElementById('destinationToId').value);
+        const dateDeparture = document.getElementById('dateDepartureAdmin').value;
+        const dateArrive = document.getElementById('dateArriveAdmin').value;
+        const costPerPerson = Number(document.getElementById('costPerPerson').value);
+        const freeSeats = Number(document.getElementById('freeSeats').value);
+        try {
+            await axios.post(`${API_URL}/flights/admin/register`, null, {
+                params: {
+                    aircompanyId,
+                    destinationFrom,
+                    destinationTo,
+                    dateDeparture,
+                    dateArrive,
+                    costPerPerson,
+                    freeSeats
+                },
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            document.getElementById('createFlightForm').reset();
+            alert('Рейс создан');
+        } catch (error) {
+            console.error('Ошибка создания рейса:', error.response || error);
+            alert('Не удалось создать рейс: ' + (error.response?.data?.message || error.message));
+        }
+    }
+
+    async function deleteFlightById(event) {
+        event.preventDefault();
+        const id = Number(document.getElementById('flightIdToDelete').value);
+        if (!id) return;
+        try {
+            await axios.delete(`${API_URL}/flights/${id}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            document.getElementById('deleteFlightForm').reset();
+            alert('Рейс удалён');
+        } catch (error) {
+            console.error('Ошибка удаления рейса:', error.response || error);
+            alert('Не удалось удалить рейс: ' + (error.response?.data?.message || error.message));
+        }
+    }
+
+    // Пользовательские функции отмены броней
+    async function cancelUserFlight(flightId) {
+        if (!confirm('Отменить бронирование рейса?')) return;
+        try {
+            await axios.delete(`${API_URL}/booking-flights`, {
+                data: { userId: currentUser.id, flightId },
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            alert('Бронирование рейса отменено');
+            loadProfile(); // Перезагружаем профиль для обновления списка
+        } catch (error) {
+            console.error('Ошибка отмены рейса:', error.response || error);
+            alert('Не удалось отменить бронирование рейса: ' + (error.response?.data?.message || error.message));
+        }
+    }
+
+    async function cancelUserHotel(bookingId) {
+        if (!confirm('Отменить бронирование отеля?')) return;
+        try {
+            await axios.delete(`${API_URL}/booking-hotels/${bookingId}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            alert('Бронирование отеля отменено');
+            loadProfile(); // Перезагружаем профиль для обновления списка
+        } catch (error) {
+            console.error('Ошибка отмены отеля:', error.response || error);
+            alert('Не удалось отменить бронирование отеля: ' + (error.response?.data?.message || error.message));
+        }
+    }
+
+    async function deleteUserReview(reviewId) {
+        if (!confirm('Удалить отзыв?')) return;
+        try {
+            await axios.delete(`${API_URL}/reviews/delete/${reviewId}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            alert('Отзыв удален');
+            loadProfile(); // Перезагружаем профиль для обновления списка
+        } catch (error) {
+            console.error('Ошибка удаления отзыва:', error.response || error);
+            alert('Не удалось удалить отзыв: ' + (error.response?.data?.message || error.message));
+        }
+    }
+
+    async function updateUser(id) {
+        const login = document.getElementById('newUserLogin').value;
+        const name = document.getElementById('newUserName').value;
+        const password = document.getElementById('newUserPassword').value;
+        const role = document.getElementById('newUserRole').value;
+        try {
+            await axios.put(`${API_URL}/users/${id}`, { login, name, password, role }, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            document.getElementById('adminError').textContent = '';
+            loadUsers();
+        } catch (error) {
+            console.error('Ошибка обновления пользователя:', error.response || error);
+            document.getElementById('adminError').textContent = 'Не удалось обновить пользователя: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    async function deleteUser(id) {
+        try {
+            await axios.delete(`${API_URL}/users/${id}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            await axios.delete(`${API_URL}/booking-flights/user/${id}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            await axios.delete(`${API_URL}/booking-hotels/user/${id}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            document.getElementById('adminError').textContent = '';
+            loadUsers();
+        } catch (error) {
+            console.error('Ошибка удаления пользователя:', error.response || error);
+            document.getElementById('adminError').textContent = 'Не удалось удалить пользователя: ' + (error.response?.data?.message || error.message);
+        }
+    }
+
+    // Проверка авторизации при загрузке
+    window.onload = () => {
+        toggleNavLinks(false);
+        // Ленивая загрузка доступных городов при первом фокусе на любом поле города
+        const bindLazyDestinationsLoad = () => {
+            const inputs = ['destinationFrom', 'destinationTo', 'cityTo']
+                .map(id => document.getElementById(id))
+                .filter(Boolean);
+            const loadOnce = async () => {
+                try {
+                    const resp = await axios.get(`${API_URL}/destinations`);
+                    const cities = resp.data || [];
+                    const datalist = document.getElementById('destinationsList');
+                    datalist.innerHTML = cities.map(c => `<option value="${c}"></option>`).join('');
+                } catch (e) {
+                    console.error('Не удалось загрузить города', e.response || e);
+                } finally {
+                    inputs.forEach(el => el.removeEventListener('focus', loadOnce));
+                }
+            };
+            inputs.forEach(el => el && el.addEventListener('focus', loadOnce, { once: true }));
+        };
+        bindLazyDestinationsLoad();
+        if (localStorage.getItem('authToken')) {
+            axios.get(`${API_URL}/users/current`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            }).then(response => {
+                currentUser = response.data;
+                toggleNavLinks(true);
+                document.getElementById('adminLink').classList[currentUser.role === 'ADMIN' ? 'remove' : 'add']('hidden');
+                showSection('profile');
+            }).catch(() => {
+                localStorage.removeItem('authToken');
+                showSection('login');
+            });
+        }
+    };
+</script>
+</body>
+</html>
