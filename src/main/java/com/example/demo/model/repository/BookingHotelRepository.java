@@ -1,5 +1,6 @@
 package com.example.demo.model.repository;
 
+import com.example.demo.model.dto.BookingHotelDTO;
 import com.example.demo.model.dto.HotelAvailabilityDTO;
 import com.example.demo.model.entities.BookingHotel;
 import com.example.demo.model.entities.Hotel;
@@ -15,8 +16,13 @@ import java.util.List;
 
 public interface BookingHotelRepository extends JpaRepository<BookingHotel, Long> {
 
-    @Query(value = "SELECT bh.* FROM booking_hotels bh WHERE bh.user_id = :userId", nativeQuery = true)
-    List<BookingHotel> findBookedByUserId(@Param("userId") Long userId);
+    @Query(value = "SELECT h.title, bh.hotel_id, bh.user_id, bh.date_in, bh.date_out, \n" +
+            "rt.tv_presence, rt.wifi_presence, rt.breakfast_included \n" +
+            "FROM booking_hotels bh \n" +
+            "INNER JOIN hotels h ON h.id = bh.hotel_id \n" +
+            "INNER JOIN room_type rt ON rt.id = bh.room_type_id \n" +
+            "WHERE bh.user_id = :userId", nativeQuery = true)
+    List<BookingHotelDTO> findBookedByUserId(@Param("userId") Long userId);
 
     @Query(value = "SELECT h.id, h.title, d.city_name, re.score, r.number_of_people, r.tv_presence, r.wifi_presence, r.breakfast_included, " +
             "EXTRACT(DAY FROM AGE(:dayOut, :dayIn)) * r.cost_per_day as total_cost " +

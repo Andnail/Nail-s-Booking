@@ -1,5 +1,7 @@
 package com.example.demo.model.dto;
 
+import com.example.demo.model.entities.Aircompany;
+import com.example.demo.model.entities.Destination;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -10,7 +12,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class FlightDTO {
     private Long id;
-    private String aircompanyName;
+    private String aircompany;
     private String destinationFrom;
     private String destinationTo;
     private Date dateDeparture;

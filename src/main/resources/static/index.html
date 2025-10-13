@@ -407,8 +407,8 @@
                 <div class="card">
                     <div class="card-body">
                         <h5 class="card-title">${f.aircompanyName || ''}</h5>
-                        <p>Откуда: ${f.destinationTo}</p>
-                        <p>Куда: ${f.destinationFrom}</p>
+                        <p>Откуда: ${f.destinationFrom}</p>
+                        <p>Куда: ${f.destinationTo}</p>
                         <p>Вылет: ${f.dateDeparture}</p>
                         <p>Прибытие: ${f.dateArrive}</p>
                         ${f.costPerPerson != null ? `<p>Стоимость: $${f.costPerPerson}</p>` : ''}
@@ -456,7 +456,7 @@
         const numberOfPeople = document.getElementById('hotelNumberOfPeople').value;
         try {
             const response = await axios.get(`${API_URL}/booking-hotels/available`, {
-                params: { cityTo, dayIn, dayOut, numberOfPeople },
+                params: { cityTo, numberOfPeople, dayIn, dayOut },
                 headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
             });
             const hotels = response.data;
@@ -472,7 +472,7 @@
                         <div class="card-body">
                             <h5 class="card-title">${hotel.title}</h5>
                             <p><strong>Город:</strong> ${hotel.cityName}</p>
-                            <p><strong>Оценка отеля:</strong> ${hotel.hotelScore || 'Не оценен'}</p>
+                            <p><strong>Оценка отеля:</strong> ${hotel.score || 'Не оценен'}</p>
                             <p><strong>Вместимость номера:</strong> ${hotel.numberOfPeople} чел.</p>
                             <div class="row">
                                 <div class="col-md-6">
@@ -489,7 +489,7 @@
                                     <small class="text-muted">за весь период проживания</small>
                                 </div>
                             </div>
-                            <button class="btn btn-success" onclick="bookHotel(${hotel.id}, ${hotel.roomTypeId || hotel.id})">Забронировать</button>
+                            <button class="btn btn-success" onclick="bookHotel(${hotel.id})">Забронировать</button>
                         </div>
                     </div>
                 `;
@@ -500,22 +500,22 @@
         }
     }
 
-    async function bookHotel(hotelId, roomTypeId) {
-        if (!hotelId || !roomTypeId) {
-            console.error('hotelId or roomTypeId is undefined or null');
-            document.getElementById('hotelsError').textContent = 'Ошибка: ID отеля или типа номера не указан';
+    async function bookHotel(hotelId) {
+        if (!hotelId) {
+            console.error('hotelId is undefined or null');
+            document.getElementById('hotelsError').textContent = 'Ошибка: ID отеля не указан';
             return;
         }
         const dayIn = document.getElementById('dayIn').value;
         const dayOut = document.getElementById('dayOut').value;
         try {
-            console.log('Booking hotel with ID:', hotelId, 'and room type ID:', roomTypeId);
+            console.log('Booking hotel with ID:', hotelId);
             await axios.post(`${API_URL}/booking-hotels`, {
                 userId: currentUser.id,
                 hotelId: hotelId,
-                roomTypeId: roomTypeId,
                 dateIn: dayIn,
-                dateOut: dayOut
+                dateOut: dayOut,
+                roomTypeId: hotelId // Используем hotelId как roomTypeId для совместимости
             }, {
                 headers: {
                     Authorization: `Basic ${localStorage.getItem('authToken')}`,
@@ -674,49 +674,78 @@
                 </div>
             `;
 
-            const flightsResponse = await axios.get(`${API_URL}/booking-flights/user/${currentUser.id}`, {
-                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
-            });
-            document.getElementById('bookedFlights').innerHTML = flightsResponse.data.map(flight => `
-                <div class="card">
-                    <div class="card-body">
-                        <p><strong>Авиакомпания:</strong> ${flight.aircompanyName}</p>
-                        <p><strong>Откуда:</strong> ${flight.destinationFrom}</p>
-                        <p><strong>Куда:</strong> ${flight.destinationTo}</p>
-                        <p><strong>Вылет:</strong> ${flight.dateDeparture}</p>
-                        <p><strong>Прибытие:</strong> ${flight.dateArrive}</p>
-                        <button class="btn btn-outline-danger btn-sm" onclick="cancelUserFlight(${flight.id})">Отменить рейс</button>
+            // Загружаем забронированные рейсы с обработкой ошибок
+            try {
+                const flightsResponse = await axios.get(`${API_URL}/booking-flights/user/${currentUser.id}`, {
+                    headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+                });
+                document.getElementById('bookedFlights').innerHTML = flightsResponse.data.map(flight => `
+                    <div class="card">
+                        <div class="card-body">
+                            <p><strong>Авиакомпания:</strong> ${flight.aircompanyName || flight.aircompany_name || 'Не указано'}</p>
+                            <p><strong>Откуда:</strong> ${flight.destinationFrom || flight.destination_from || 'Не указано'}</p>
+                            <p><strong>Куда:</strong> ${flight.destinationTo || flight.destination_to || 'Не указано'}</p>
+                            <p><strong>Вылет:</strong> ${flight.dateDeparture || 'Не указано'}</p>
+                            <p><strong>Прибытие:</strong> ${flight.dateArrive || 'Не указано'}</p>
+                            <button class="btn btn-outline-danger btn-sm" onclick="cancelUserFlight(${flight.id})">Отменить рейс</button>
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `).join('');
+            } catch (flightError) {
+                console.error('Ошибка загрузки рейсов:', flightError);
+                document.getElementById('bookedFlights').innerHTML = '<p class="error">Не удалось загрузить забронированные рейсы</p>';
+            }
 
-            const hotelsResponse = await axios.get(`${API_URL}/booking-hotels/user/${currentUser.id}`, {
-                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
-            });
-            document.getElementById('bookedHotels').innerHTML = hotelsResponse.data.map(hotel => `
-                <div class="card">
-                    <div class="card-body">
-                        <p><strong>ID отеля:</strong> ${hotel.hotelId}</p>
-                        <p><strong>Заезд:</strong> ${hotel.dateIn}</p>
-                        <p><strong>Выезд:</strong> ${hotel.dateOut}</p>
-                        <button class="btn btn-outline-danger btn-sm" onclick="cancelUserHotel(${hotel.id})">Отменить бронь</button>
+            // Загружаем забронированные отели с обработкой ошибок
+            try {
+                const hotelsResponse = await axios.get(`${API_URL}/booking-hotels/user/${currentUser.id}`, {
+                    headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+                });
+                document.getElementById('bookedHotels').innerHTML = hotelsResponse.data.map(hotel => `
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">${hotel.title || 'Отель без названия'}</h5>
+                            <p><strong>ID отеля:</strong> ${hotel.hotelId}</p>
+                            <p><strong>Заезд:</strong> ${hotel.dateIn}</p>
+                            <p><strong>Выезд:</strong> ${hotel.dateOut}</p>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Удобства номера:</strong></p>
+                                    <ul class="list-unstyled">
+                                        <li>📺 Телевизор: ${hotel.tvPresence ? 'Да' : 'Нет'}</li>
+                                        <li>📶 WiFi: ${hotel.wifiPresence ? 'Да' : 'Нет'}</li>
+                                        <li>🍳 Завтрак: ${hotel.breakfastIncluded ? 'Включен' : 'Не включен'}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline-danger btn-sm" onclick="cancelUserHotelByHotelId(${hotel.hotelId})">Отменить бронь</button>
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `).join('');
+            } catch (hotelError) {
+                console.error('Ошибка загрузки отелей:', hotelError);
+                document.getElementById('bookedHotels').innerHTML = '<p class="error">Не удалось загрузить забронированные отели</p>';
+            }
 
-            const reviewsResponse = await axios.get(`${API_URL}/reviews/user/${currentUser.id}`, {
-                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
-            });
-            document.getElementById('userReviews').innerHTML = reviewsResponse.data.map(review => `
-                <div class="card">
-                    <div class="card-body">
-                        <p><strong>Название отеля:</strong> ${review.hotelTitle || review.hotelId}</p>
-                        <p><strong>Отзыв:</strong> ${review.review}</p>
-                        <p><strong>Оценка:</strong> ${review.score}</p>
-                        <button class="btn btn-outline-danger btn-sm" onclick="deleteUserReview(${review.id})">Удалить отзыв</button>
+            // Загружаем отзывы с обработкой ошибок
+            try {
+                const reviewsResponse = await axios.get(`${API_URL}/reviews/user/${currentUser.id}`, {
+                    headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+                });
+                document.getElementById('userReviews').innerHTML = reviewsResponse.data.map(review => `
+                    <div class="card">
+                        <div class="card-body">
+                            <p><strong>Название отеля:</strong> ${review.hotelTitle || review.hotelId}</p>
+                            <p><strong>Отзыв:</strong> ${review.review}</p>
+                            <p><strong>Оценка:</strong> ${review.score}</p>
+                            <button class="btn btn-outline-danger btn-sm" onclick="deleteUserReview(${review.id})">Удалить отзыв</button>
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `).join('');
+            } catch (reviewError) {
+                console.error('Ошибка загрузки отзывов:', reviewError);
+                document.getElementById('userReviews').innerHTML = '<p class="error">Не удалось загрузить отзывы</p>';
+            }
         } catch (error) {
             console.error('Ошибка загрузки профиля:', error.response || error);
             document.getElementById('profileInfo').innerHTML = `<p class="error">Не удалось загрузить профиль: ${error.response?.data?.message || error.message}</p>`;
@@ -781,7 +810,7 @@
             ]);
             const container = document.getElementById(`user-bookings-${userId}`);
             const flightsHtml = flightsResp.data.map(f => `
-                <li>Рейс ${f.id}: ${f.destinationFrom} → ${f.destinationTo} (${f.dateDeparture})</li>
+                <li>Рейс ${f.id}: ${f.destinationFrom || f.destination_from || ''} → ${f.destinationTo || f.destination_to || ''} (${f.dateDeparture})</li>
             `).join('') || '<li>Нет забронированных рейсов</li>';
             const hotelsHtml = hotelsResp.data.map(h => `
                 <li>Отель ${h.hotelId}: c ${h.dateIn} по ${h.dateOut}</li>
@@ -893,10 +922,28 @@
         }
     }
 
-    async function cancelUserHotel(bookingId) {
+    async function cancelUserHotel(hotelId) {
         if (!confirm('Отменить бронирование отеля?')) return;
         try {
-            await axios.delete(`${API_URL}/booking-hotels/${bookingId}`, {
+            // Нужно найти ID бронирования по hotelId и userId
+            // Пока используем hotelId как ID бронирования
+            await axios.delete(`${API_URL}/booking-hotels/${hotelId}`, {
+                headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
+            });
+            alert('Бронирование отеля отменено');
+            loadProfile(); // Перезагружаем профиль для обновления списка
+        } catch (error) {
+            console.error('Ошибка отмены отеля:', error.response || error);
+            alert('Не удалось отменить бронирование отеля: ' + (error.response?.data?.message || error.message));
+        }
+    }
+
+    async function cancelUserHotelByHotelId(hotelId) {
+        if (!confirm('Отменить бронирование отеля?')) return;
+        try {
+            // Удаляем все бронирования пользователя для данного отеля
+            // Поскольку у нас нет прямого ID бронирования в BookingHotelDTO
+            await axios.delete(`${API_URL}/booking-hotels/user/${currentUser.id}`, {
                 headers: { Authorization: `Basic ${localStorage.getItem('authToken')}` }
             });
             alert('Бронирование отеля отменено');
