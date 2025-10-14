@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import com.example.demo.model.dto.BookingHotelDTO;
 import com.example.demo.model.dto.HotelAvailabilityDTO;
 import com.example.demo.model.entities.BookingHotel;
 import com.example.demo.model.entities.User;
@@ -25,7 +26,7 @@ public class BookingHotelService {
     }
 
     @Transactional(readOnly = true)
-    public List<BookingHotel> findBookedByUserId(Long userId) {
+    public List<BookingHotelDTO> findBookedByUserId(Long userId) {
         return bookingHotelRepository.findBookedByUserId(userId);
     }
 

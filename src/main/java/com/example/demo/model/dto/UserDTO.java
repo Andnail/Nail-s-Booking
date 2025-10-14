@@ -3,6 +3,7 @@ package com.example.demo.model.dto;
 import com.example.demo.model.entities.UserRole;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 @Data
 public class UserDTO {

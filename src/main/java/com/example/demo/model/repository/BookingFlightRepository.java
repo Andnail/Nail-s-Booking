@@ -31,7 +31,7 @@ public interface BookingFlightRepository extends JpaRepository<Flight, Long> {
             @Param("date_departure") Date date,
             @Param("free_seats") int numberOfPeople);
 
-    @Query(value = "SELECT f.id,  ac.title AS aircompany_name, dt.city_name AS destination_to, df.city_name AS destination_from, " +
+    @Query(value = "SELECT f.id,  ac.title AS aircompany_name, df.city_name AS destination_from, dt.city_name AS destination_to, " +
             "            f.date_departure, f.date_arrive, f.cost_per_person, f.free_seats " +
             "            FROM flights f " +
             "            INNER JOIN destinations dt ON dt.id = f.destination_to " +
@@ -71,7 +71,7 @@ public interface BookingFlightRepository extends JpaRepository<Flight, Long> {
             "        ) \n" +
             "        \n" +
             "\t\t\n" +
-            "\t\tSELECT f1.id, f1.aircompany_name,  f1.destination_to, f1.destination_from,\n" +
+            "\t\tSELECT f1.id, f1.aircompany_name, f1.destination_from, f1.destination_to, \n" +
             "               f1.date_departure, f1.date_arrive, f1.cost_per_person, f1.free_seats \n" +
             "        FROM first_leg f1 \n" +
             "        INNER JOIN second_leg f2 ON f1.transfer_point = f2.transfer_point \n" +
@@ -79,7 +79,7 @@ public interface BookingFlightRepository extends JpaRepository<Flight, Long> {
             "        \n" +
             "\t\t\n" +
             "\t\tUNION ALL \n" +
-            "        SELECT f2.id, f2.aircompany_name, f2.destination_to, f2.destination_from,\n" +
+            "        SELECT f2.id, f2.aircompany_name,  f2.destination_from, f2.destination_to, \n" +
             "               f2.date_departure, f2.date_arrive, f2.cost_per_person, f2.free_seats \n" +
             "        FROM first_leg f1 \n" +
             "        INNER JOIN second_leg f2 ON f1.transfer_point = f2.transfer_point \n" +

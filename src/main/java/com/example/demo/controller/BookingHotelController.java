@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import com.example.demo.model.dto.BookingHotelDTO;
 import com.example.demo.model.dto.HotelAvailabilityDTO;
 import com.example.demo.model.dto.UserDTO;
 import com.example.demo.model.entities.BookingHotel;
@@ -35,7 +36,7 @@ public class BookingHotelController {
 
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<BookingHotel>> findBookedByUserId(@PathVariable Long userId) {
+    public ResponseEntity<List<BookingHotelDTO>> findBookedByUserId(@PathVariable Long userId) {
         if (!SecurityContextHolder.getContext().getAuthentication().getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
             String currentUserLogin = SecurityContextHolder.getContext().getAuthentication().getName();
             UserDTO user = userService.getUserByLogin(currentUserLogin);

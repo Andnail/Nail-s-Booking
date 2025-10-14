@@ -1,6 +1,10 @@
 package com.example.demo.service;
 
+import com.example.demo.model.dto.FlightCreatingDTO;
+import com.example.demo.model.dto.FlightDTO;
 import com.example.demo.model.entities.Flight;
+import com.example.demo.model.repository.AircompanyRepository;
+import com.example.demo.model.repository.DestinatonRepository;
 import com.example.demo.model.repository.FlightRepostory;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
@@ -15,16 +19,24 @@ import java.util.NoSuchElementException;
 public class FlightsService {
 
     private final FlightRepostory flightRepostory;
+    private final DestinatonRepository destinatonRepository;
+    private final AircompanyRepository aircompanyRepository;
 
-    public FlightsService(FlightRepostory flightRepostory){
+    public FlightsService(FlightRepostory flightRepostory , DestinatonRepository destinatonRepository, AircompanyRepository aircompanyRepository ){
         this.flightRepostory = flightRepostory;
+        this.destinatonRepository = destinatonRepository;
+        this.aircompanyRepository = aircompanyRepository;
     }
 
-    public Flight createFlight(Flight flight){
+    public Flight createFlight(FlightCreatingDTO flight){
+        Long aircompanyId = aircompanyRepository.findAircompanyIdByTitle(flight.getAircompany());
+        Long cityFromId = destinatonRepository.findCityIdByName(flight.getDestinationFrom());
+        Long cityToId = destinatonRepository.findCityIdByName(flight.getDestinationTo());
+
         return flightRepostory.save(
-                flight.getAircompany().getId(),
-                flight.getDestinationFrom().getId(),
-                flight.getDestinationTo().getId(),
+                aircompanyId,
+                cityFromId,
+                cityToId,
                 flight.getDateDeparture(),
                 flight.getDateArrive(),
                 flight.getCostPerPerson(),

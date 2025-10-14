@@ -1,5 +1,6 @@
 package com.example.demo.model.repository;
 
+import com.example.demo.model.dto.FlightDTO;
 import com.example.demo.model.entities.Flight;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -7,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.util.Optional;
 
 public interface FlightRepostory extends JpaRepository<Flight, Long> {
     @Query(value = "INSERT INTO flights (aircompany_id, destination_from, destination_to, date_departure, date_arrive, cost_per_person, free_seats) VALUES" +

@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.model.dto.FlightCreatingDTO;
+import com.example.demo.model.dto.FlightDTO;
 import com.example.demo.model.dto.UserDTO;
 import com.example.demo.model.entities.Flight;
 import com.example.demo.service.FlightsService;
@@ -24,7 +26,7 @@ public class FlightController {
 
     @PostMapping("/admin/register")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Flight> createFlightByAdmin(@RequestBody Flight flight) {
+    public ResponseEntity<Flight> createFlightByAdmin(@RequestBody FlightCreatingDTO flight) {
         if (flight.getDateDeparture().after(flight.getDateArrive())){
             throw new IllegalArgumentException("Departure date must be before arrive date");
         }
@@ -38,6 +40,4 @@ public class FlightController {
         flightsService.deleteFlightById(id);
         return ResponseEntity.noContent().build();
     }
-
-
 }
