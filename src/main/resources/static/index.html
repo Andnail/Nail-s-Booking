@@ -682,7 +682,7 @@
                 document.getElementById('bookedFlights').innerHTML = flightsResponse.data.map(flight => `
                     <div class="card">
                         <div class="card-body">
-                            <p><strong>Авиакомпания:</strong> ${flight.aircompanyName || flight.aircompany_name || 'Не указано'}</p>
+                            <p><strong>Авиакомпания:</strong> ${flight.aircompanyName || flight.aircompany_name || flight.aircompany || 'Не указано'}</p>
                             <p><strong>Откуда:</strong> ${flight.destinationFrom || flight.destination_from || 'Не указано'}</p>
                             <p><strong>Куда:</strong> ${flight.destinationTo || flight.destination_to || 'Не указано'}</p>
                             <p><strong>Вылет:</strong> ${flight.dateDeparture || 'Не указано'}</p>
